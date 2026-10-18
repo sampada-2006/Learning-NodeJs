@@ -7,7 +7,8 @@ res.render('host/edit-home',{pageTitle:"Register your home",currentPage:"addHome
 exports.getEditHome=(req,res,next)=>{
   const homeId= req.params.homeId;
   const editing= req.query.editing === 'true';
-  Home.findById(homeId, home=> {
+  Home.findById(homeId).then(([homes]) => {
+    const home=homes[0];
     if(!home){
       console.log("home not found for editing");
       return res.redirect("/host/host-home-list")
@@ -21,38 +22,34 @@ res.render('host/edit-home',{home:home, pageTitle:"Edit your home",currentPage:"
 };
 
 exports.postEditHome=(req,res,next) =>{
-  const {id , houseName,pricePerNight,location,rating,imageurl}=req.body;
-  const home=new Home(houseName,pricePerNight,location,rating,imageurl);
-  home.id=id;
+  const {id , houseName,pricePerNight,location,rating,imageurl, description}=req.body;
+  const home=new Home(houseName,pricePerNight,location,rating,imageurl,description,id);
   home.save();
-  Home.fetchAll((registerdHomes)=>res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
-);
+  res.redirect("/host/host-home-list");
 }
 exports.getHostHomes=(req,res,next)=>{
-  Home.fetchAll((registerdHomes)=>res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
-);
+  Home.fetchAll().then(([registerdHomes])=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
+});
   
 };
 
 
 exports.postAddHome=(req,res,next)=>{
-  const {houseName,pricePerNight,location,rating,imageurl}=req.body;
-  const home=new Home(houseName,pricePerNight,location,rating,imageurl);
+  const {id , houseName,pricePerNight,location,rating,imageurl, description}=req.body;
+  const home=new Home(houseName,pricePerNight,location,rating,imageurl,description);
   home.save();
 
-Home.fetchAll((registerdHomes)=>res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
-);
+Home.fetchAll().then(([registerdHomes])=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
+});
 };
 
 exports.postDeleteHome=(req,res,next)=>{
   const homeId=req.params.homeId;
   console.log('came to delete ',homeId);
-  Home.deleteById(homeId,error =>{
-    if(error){
-      console.log('Error while deleting ',error);
-    }
-    Home.fetchAll((registerdHomes)=>res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
-);
+  Home.deleteById(homeId).then(()=>{
+    res.redirect("/host/host-home-list");
+  }).catch(error=>{
+    console.log("Error while deleting", error);
   })
 
 };

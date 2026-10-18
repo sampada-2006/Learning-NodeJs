@@ -52,6 +52,12 @@
   placeholder="Enter Image URL"
   class="w-full px-4 py-3 border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-[#ff5a5f]"
 />
+<textarea
+  type="text"
+  name="description"
+  placeholder="Describe your home"
+  class="w-full px-4 py-3 border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-[#ff5a5f]"
+><%= editing ? home.description : '' %></textarea>
         <input
           type="submit"
           value="<%= editing ? "Update Home" : "Add Home" %>"

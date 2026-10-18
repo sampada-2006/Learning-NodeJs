@@ -1,64 +1,35 @@
-
-//core modules
-const path=require('path');
-const fs=require('fs');
-const rootDir=require('../utils/pathUtil');
-const Favourite=require('./favourites');
-const homeDataPath=path.join(rootDir,'data','homes.json');
+const db=require("../utils/databaseUtil");
 
 module.exports=class Home{
-    constructor(houseName,pricePerNight,location,rating,imageurl){
+    constructor(houseName,pricePerNight,location,rating,imageurl, description, id){
       this.houseName=houseName;
       this.pricePerNight=pricePerNight;
       this.location=location;
       this.rating=rating;
       this.imageurl=imageurl;
-      
+      this.description=description;
+      this.id=id;
     }
 
     save() {
-      
-      
-      Home.fetchAll((registerdHomes)=>{
-        if(this.id){ //edit home case
-        registerdHomes=registerdHomes.map(home=>{
-          if(home.id===this.id){
-            return this;
-          }
-          return home;
-        })
-      }else { //add home case
-        this.id=Math.random().toString();
-        registerdHomes.push(this);
+      if(this.id){ //edit
+          return db.execute("UPDATE homes SET houseName=?,pricePerNight=?,location=?,rating=?,imageurl=?, description=? WHERE id=?",[this.houseName,this.pricePerNight,this.location,this.rating,this.imageurl,this.description,this.id]);
+      }else{ //insert
+         return db.execute("INSERT INTO homes(houseName,pricePerNight,location,rating,imageurl, description) VALUES (?,?,?,?,?,?)",[this.houseName,this.pricePerNight,this.location,this.rating,this.imageurl,this.description]);
       }
-          
-      const homeDataPath=path.join(rootDir,'data','homes.json');
-      fs.writeFile(homeDataPath,JSON.stringify(registerdHomes),error => {
-        console.log("File Writing Concluded", error);
-      });
-      });
       
     }
 
-    static fetchAll(callback) {
-      fs.readFile(homeDataPath,(err,data)=>{
-        callback(!err? JSON.parse(data) : []);
-      });
+    static fetchAll() {
+      
+      return db.execute('SELECT * FROM homes');
     }
 
-    static findById(homeId,callback){
-       this.fetchAll(homes => {
-         const homeFound = homes.find(home => home.id===homeId);
-         callback(homeFound);
-       })
+    static findById(homeId){
+       return db.execute("SELECT * FROM homes WHERE id=?",[homeId]);
     }
 
-    static deleteById(homeId,callback){
-       this.fetchAll(homes => {
-         homes =homes.filter(home=>home.id!==homeId);
-         fs.writeFile(homeDataPath,JSON.stringify(homes),error=>{
-          Favourite.deleteById(homeId,callback);
-         });
-       })
+    static deleteById(homeId){
+       return db.execute("DELETE FROM homes WHERE id=?",[homeId]);
     }
 }

@@ -2,12 +2,17 @@ const Favourite = require('../models/favourites');
 const Home=require('../models/home');
 
 exports.getIndex=(req,res,next)=>{
-  Home.fetchAll((registerdHomes)=>res.render('store/index',{registerdHomes:registerdHomes,pageTitle:"airbnb home",currentPage:'index'})
-);
+  Home.fetchAll().then(([registerdHomes]) => {
+    res.render("store/index",{
+      registerdHomes:registerdHomes,
+      pageTitle:"airbnb Home",
+      currentPage: "index",
+    })
+  });
   
 };
 exports.getHomes=(req,res,next)=>{
-  Home.fetchAll((registerdHomes)=>res.render('store/home-list',{registerdHomes:registerdHomes,pageTitle:"Home List",currentPage:'home'})
+  Home.fetchAll().then(([registerdHomes])=>res.render('store/home-list',{registerdHomes:registerdHomes,pageTitle:"Home List",currentPage:'home'})
 );
   
 };
@@ -19,7 +24,7 @@ exports.getBookings=(req,res,next)=>{
 
 exports.getFavouriteList=(req,res,next)=>{
   Favourite.getFavourites(favourites =>{
-      Home.fetchAll((registerdHomes)=>{
+      Home.fetchAll().then(([registerdHomes])=>{
         const favouriteHomes= registerdHomes.filter(home=> favourites.includes(home.id));
         res.render('store/favourite-list',{favouriteHomes:favouriteHomes,pageTitle:"Favourites",currentPage:'favourites'})
       }
@@ -40,17 +45,18 @@ exports.postAddToFavouriteList=(req,res,next)=>{
 
 exports.postRemoveFromFavourite=(req,res,next)=>{
     const homeId= req.params.homeId;
-    Favourite.deleteById(homeId,error=>{
-      if(error){
-        console.log('Error while removing from favourite ',error);
-      }
+    Favourite.deleteById(homeId).then(()=>{
       res.redirect("/favourites");
-    })
+    }).catch(error=>{
+        console.log('Error while removing from favourite ',error);
+      })
 };
   
 exports.getHomesDetails=(req,res,next) => {
   const homeId=req.params.homeId;
-  Home.findById(homeId,home=>{
+  Home.findById(homeId).then(
+    ([homes])=>{
+      const home=homes[0];
     if(!home) {
       console.log("Home not found");
       res.redirect("/homes");

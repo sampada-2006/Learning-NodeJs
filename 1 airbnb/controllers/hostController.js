@@ -7,8 +7,7 @@ res.render('host/edit-home',{pageTitle:"Register your home",currentPage:"addHome
 exports.getEditHome=(req,res,next)=>{
   const homeId= req.params.homeId;
   const editing= req.query.editing === 'true';
-  Home.findById(homeId).then(([homes]) => {
-    const home=homes[0];
+  Home.findById(homeId).then((home) => {
     if(!home){
       console.log("home not found for editing");
       return res.redirect("/host/host-home-list")
@@ -24,11 +23,13 @@ res.render('host/edit-home',{home:home, pageTitle:"Edit your home",currentPage:"
 exports.postEditHome=(req,res,next) =>{
   const {id , houseName,pricePerNight,location,rating,imageurl, description}=req.body;
   const home=new Home(houseName,pricePerNight,location,rating,imageurl,description,id);
-  home.save();
+  home.save().then(result => {
+    console.log('Home updated ', result);
+  });
   res.redirect("/host/host-home-list");
 }
 exports.getHostHomes=(req,res,next)=>{
-  Home.fetchAll().then(([registerdHomes])=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
+  Home.fetchAll().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
 });
   
 };
@@ -37,9 +38,11 @@ exports.getHostHomes=(req,res,next)=>{
 exports.postAddHome=(req,res,next)=>{
   const {id , houseName,pricePerNight,location,rating,imageurl, description}=req.body;
   const home=new Home(houseName,pricePerNight,location,rating,imageurl,description);
-  home.save();
+  home.save().then(()=>{
+    console.log("Homw saved successfully");
+  });
 
-Home.fetchAll().then(([registerdHomes])=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
+Home.fetchAll().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
 });
 };
 

@@ -1,35 +1,47 @@
-const db=require("../utils/databaseUtil");
+const { ObjectId } = require("mongodb");
+const { getDB } = require("../utils/databaseUtil");
+
 
 module.exports=class Home{
-    constructor(houseName,pricePerNight,location,rating,imageurl, description, id){
+    constructor(houseName,pricePerNight,location,rating,imageurl, description, _id){
       this.houseName=houseName;
       this.pricePerNight=pricePerNight;
       this.location=location;
       this.rating=rating;
       this.imageurl=imageurl;
       this.description=description;
-      this.id=id;
-    }
-
-    save() {
-      if(this.id){ //edit
-          return db.execute("UPDATE homes SET houseName=?,pricePerNight=?,location=?,rating=?,imageurl=?, description=? WHERE id=?",[this.houseName,this.pricePerNight,this.location,this.rating,this.imageurl,this.description,this.id]);
-      }else{ //insert
-         return db.execute("INSERT INTO homes(houseName,pricePerNight,location,rating,imageurl, description) VALUES (?,?,?,?,?,?)",[this.houseName,this.pricePerNight,this.location,this.rating,this.imageurl,this.description]);
+      if(_id){
+          this._id=_id;
       }
       
     }
 
+    save() {
+      const db=getDB();
+      if(this._id){ //update
+        const updateFields ={
+          houseName:this.houseName,pricePerNight:this.pricePerNight,
+          location:this.location,rating:this.rating,imageurl:this.imageurl, description:this.description
+        };
+       return db.collection('homes').updateOne({_id: new ObjectId(String(this._id))},{$set:updateFields});
+      }else{ //insert
+        return db.collection('homes').insertOne(this);
+      }
+    }
+
     static fetchAll() {
-      
-      return db.execute('SELECT * FROM homes');
+      const db=getDB();
+      return db.collection('homes').find().toArray();
     }
 
     static findById(homeId){
-       return db.execute("SELECT * FROM homes WHERE id=?",[homeId]);
+      console.log(homeId);
+       const db=getDB();
+       return db.collection('homes').find({_id: new ObjectId(String(homeId))}).next();
     }
 
     static deleteById(homeId){
-       return db.execute("DELETE FROM homes WHERE id=?",[homeId]);
+       const db=getDB();
+       return db.collection('homes').deleteOne({_id: new ObjectId(String(homeId))});
     }
 }

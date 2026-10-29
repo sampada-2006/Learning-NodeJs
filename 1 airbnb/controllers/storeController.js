@@ -2,7 +2,7 @@ const Favourite = require('../models/favourites');
 const Home=require('../models/home');
 
 exports.getIndex=(req,res,next)=>{
-  Home.fetchAll().then(([registerdHomes]) => {
+  Home.fetchAll().then((registerdHomes) => {
     res.render("store/index",{
       registerdHomes:registerdHomes,
       pageTitle:"airbnb Home",
@@ -12,7 +12,7 @@ exports.getIndex=(req,res,next)=>{
   
 };
 exports.getHomes=(req,res,next)=>{
-  Home.fetchAll().then(([registerdHomes])=>res.render('store/home-list',{registerdHomes:registerdHomes,pageTitle:"Home List",currentPage:'home'})
+  Home.fetchAll().then((registerdHomes)=>res.render('store/home-list',{registerdHomes:registerdHomes,pageTitle:"Home List",currentPage:'home'})
 );
   
 };
@@ -23,9 +23,11 @@ exports.getBookings=(req,res,next)=>{
 };
 
 exports.getFavouriteList=(req,res,next)=>{
-  Favourite.getFavourites(favourites =>{
-      Home.fetchAll().then(([registerdHomes])=>{
-        const favouriteHomes= registerdHomes.filter(home=> favourites.includes(home.id));
+  Favourite.getFavourites().then((favourites) =>{
+      Home.fetchAll().then((registerdHomes)=>{
+        favourites=favourites.map(fav=> fav.houseId);
+        console.log(favourites,registerdHomes);
+        const favouriteHomes= registerdHomes.filter(home=> favourites.includes(home._id.toString()));
         res.render('store/favourite-list',{favouriteHomes:favouriteHomes,pageTitle:"Favourites",currentPage:'favourites'})
       }
 );
@@ -34,29 +36,32 @@ exports.getFavouriteList=(req,res,next)=>{
 };
 
 exports.postAddToFavouriteList=(req,res,next)=>{
-  console.log("Came to add to Favourite",req.body);
-  Favourite.addToFavourite(req.body.id, error=>{
-    if(error){
-      console.log("Error while marking favourite",error);
-    }
+  const homeId=req.body.id;
+  const fav= new Favourite(homeId);
+  fav.save().then(result => {
+    console.log('Fav added: ',result);
+  }).catch(err => {
+    console.log("Error while marking favourite",err);
+  }).finally(()=>{
     res.redirect("/favourites");
   })
 };
 
 exports.postRemoveFromFavourite=(req,res,next)=>{
     const homeId= req.params.homeId;
-    Favourite.deleteById(homeId).then(()=>{
+    Favourite.deleteById(homeId).then(result =>{
+      console.log("Fav remove: ",result);
+    }).catch(err=>{
+      console.log("Error ocurred while removing from fav ", err);
+    }).finally(()=>{
       res.redirect("/favourites");
-    }).catch(error=>{
-        console.log('Error while removing from favourite ',error);
-      })
+    })
 };
   
 exports.getHomesDetails=(req,res,next) => {
   const homeId=req.params.homeId;
   Home.findById(homeId).then(
-    ([homes])=>{
-      const home=homes[0];
+    (home)=>{
     if(!home) {
       console.log("Home not found");
       res.redirect("/homes");

@@ -9,6 +9,7 @@ const storeRouter=require('./routes/storeRouter'); //Local module
 const hostRouter=require("./routes/hostRouter");
 const rootDir=require("./utils/pathUtil");
 const errorsController=require('./controllers/errors');
+const {mongoConnect} = require('./utils/databaseUtil');
 
 const app=express();
 app.set('view engine','ejs');
@@ -21,6 +22,8 @@ app.use("/host",hostRouter);//will handel only host/admin query
 app.use(express.static(path.join(rootDir,'public')));
 app.use(errorsController.pageNotFound);
 
-app.listen(3000,()=>{
+mongoConnect(()=>{
+   app.listen(3000,()=>{
   console.log(`Server started at listening http://localhost:3000`);
+})
 })

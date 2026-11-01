@@ -9,7 +9,7 @@ const storeRouter=require('./routes/storeRouter'); //Local module
 const hostRouter=require("./routes/hostRouter");
 const rootDir=require("./utils/pathUtil");
 const errorsController=require('./controllers/errors');
-const {mongoConnect} = require('./utils/databaseUtil');
+const { default: mongoose } = require('mongoose');
 
 const app=express();
 app.set('view engine','ejs');
@@ -22,8 +22,12 @@ app.use("/host",hostRouter);//will handel only host/admin query
 app.use(express.static(path.join(rootDir,'public')));
 app.use(errorsController.pageNotFound);
 
-mongoConnect(()=>{
-   app.listen(3000,()=>{
+const DB_PATH="mongodb+srv://sampadajadhav2006_db_user:K4w9i7f3z1ysm55R@completecoding.54enctu.mongodb.net/airbnb";
+mongoose.connect(DB_PATH).then(()=>{
+  console.log("Connected to Mongo");
+  app.listen(3000,()=>{
   console.log(`Server started at listening http://localhost:3000`);
 })
+}).catch(err => {
+  console.log("Error while connecting to Mongo : ", err);
 })

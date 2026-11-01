@@ -1,28 +1,13 @@
-const { ObjectId } = require("mongodb");
-const { getDB } = require("../utils/databaseUtil");
-module.exports= class Favourite{
-  constructor(houseId){
-      this.houseId=houseId;
-    }
+const mongoose=require('mongoose');
 
-    save(){
-      const db=getDB();
-        return db.collection('favourites').findOne({houseId:this.houseId}).then( existingFav=>{
-          if(!existingFav){
-            return db.collection('favourites').insertOne(this);
-          }
-          return Promise.resolve();
-        })
-      
-    }
+const favouriteSchema = mongoose.Schema({
+  houseId: {
+    type:mongoose.Schema.Types.ObjectId,
+    ref:'Home',
+    required: true,
+    unique: true
+  }
+});
 
-   static getFavourites(){
-    const db=getDB();
-      return db.collection('favourites').find().toArray();
-   }
+module.exports=mongoose.model('Favourite',favouriteSchema);
 
-       static deleteById(delHomeId){
-          const db=getDB();
-          return db.collection('favourites').deleteOne({houseId:delHomeId});
-       }
-}

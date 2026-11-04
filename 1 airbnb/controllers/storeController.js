@@ -6,19 +6,19 @@ exports.getIndex=(req,res,next)=>{
     res.render("store/index",{
       registerdHomes:registerdHomes,
       pageTitle:"airbnb Home",
-      currentPage: "index",
+      currentPage: "index",isLoggedIn:req.isLoggedIn
     })
   });
   
 };
 exports.getHomes=(req,res,next)=>{
-  Home.find().then((registerdHomes)=>res.render('store/home-list',{registerdHomes:registerdHomes,pageTitle:"Home List",currentPage:'home'})
+  Home.find().then((registerdHomes)=>res.render('store/home-list',{registerdHomes:registerdHomes,pageTitle:"Home List",currentPage:'home',isLoggedIn:req.isLoggedIn})
 );
   
 };
 
 exports.getBookings=(req,res,next)=>{
-  res.render('store/bookings',{pageTitle:"My Bookings",currentPage:'bookings'})
+  res.render('store/bookings',{pageTitle:"My Bookings",currentPage:'bookings',isLoggedIn:req.isLoggedIn})
   
 };
 
@@ -29,7 +29,7 @@ exports.getFavouriteList=(req,res,next)=>{
         const favouriteHomes=favourites.map(fav=> fav.houseId);
         console.log(favourites,registerdHomes);
         
-        res.render('store/favourite-list',{favouriteHomes:favouriteHomes,pageTitle:"Favourites",currentPage:'favourites'})
+        res.render('store/favourite-list',{favouriteHomes:favouriteHomes,pageTitle:"Favourites",currentPage:'favourites',isLoggedIn:req.isLoggedIn})
       }
 );
   })
@@ -73,7 +73,7 @@ exports.getHomesDetails=(req,res,next) => {
       console.log("Home not found");
       res.redirect("/homes");
     }else{
-       res.render('store/home-detail',{home:home,pageTitle:"Home Detail",currentPage:'home-details'});
+       res.render('store/home-detail',{home:home,pageTitle:"Home Detail",currentPage:'home-details',isLoggedIn:req.isLoggedIn});
     }
   });
 

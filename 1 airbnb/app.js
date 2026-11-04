@@ -5,7 +5,8 @@ const path=require('path');
 const express=require('express');
 
 //local module
-const storeRouter=require('./routes/storeRouter'); //Local module
+const authRouter=require('./routes/authRouter');
+const storeRouter=require('./routes/storeRouter'); 
 const hostRouter=require("./routes/hostRouter");
 const rootDir=require("./utils/pathUtil");
 const errorsController=require('./controllers/errors');
@@ -18,7 +19,7 @@ app.set('views', 'views');
 app.use(express.urlencoded());
 app.use(storeRouter); //will handel only user query
 app.use("/host",hostRouter);//will handel only host/admin query
-
+app.use(authRouter);
 app.use(express.static(path.join(rootDir,'public')));
 app.use(errorsController.pageNotFound);
 

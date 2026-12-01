@@ -59,6 +59,7 @@
         <% } %>
         
         </li>
+        <%if (!isLoggedIn) { %>
         <li class="ml-5">
           <a 
             href="/login"
@@ -66,6 +67,13 @@
           >
            Login
           </a>
+          <% }else { %>
+            <form action="/logout" method="POST">
+              <button type="submit" class="hover:bg-[#e54e52] no-underline text-white font-bold px-4 py-2 rounded transition-colors duration-300">
+                Logout
+              </button>
+            </form>
+            <% } %>
         </li>
 
       </ul>

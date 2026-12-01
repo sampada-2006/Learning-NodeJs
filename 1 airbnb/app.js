@@ -3,6 +3,9 @@ const path=require('path');
 
 //external module
 const express=require('express');
+const session=require('express-session');
+const MongoDBStore=require('connect-mongodb-session')(session);
+const DB_PATH="mongodb+srv://sampadajadhav2006_db_user:K4w9i7f3z1ysm55R@completecoding.54enctu.mongodb.net/airbnb";
 
 //local module
 const authRouter=require('./routes/authRouter');
@@ -17,10 +20,22 @@ const app=express();
 app.set('view engine','ejs');
 app.set('views', 'views');
 
+const store=new MongoDBStore({
+  uri:DB_PATH,
+  collection: 'sessions'
+});
+
 app.use(express.urlencoded());
+app.use(session({
+  secret:"Sampada Jadhav",
+  resave:false,
+  saveUninitialized:true,
+  store:store
+}));
+
 app.use((req,res,next)=>{
   console.log("Cookie checke miidleware",req.get('Cookie'));
-  req.isLoggedIn= req.get('Cookie')?req.get('Cookie').split('=')[1]==='true' : false;
+  req.isLoggedIn=req.session.isLoggedIn;
   next();
 })
 app.use(storeRouter); //will handel only user query
@@ -35,7 +50,7 @@ app.use(authRouter);
 app.use(express.static(path.join(rootDir,'public')));
 app.use(errorsController.pageNotFound);
 
-const DB_PATH="mongodb+srv://sampadajadhav2006_db_user:K4w9i7f3z1ysm55R@completecoding.54enctu.mongodb.net/airbnb";
+
 mongoose.connect(DB_PATH).then(()=>{
   console.log("Connected to Mongo");
   app.listen(3000,()=>{

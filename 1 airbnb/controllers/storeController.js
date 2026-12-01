@@ -2,6 +2,7 @@ const Favourite = require('../models/favourites');
 const Home=require('../models/home');
 
 exports.getIndex=(req,res,next)=>{
+  console.log("Session value:",req.session);
   Home.find().then((registerdHomes) => {
     res.render("store/index",{
       registerdHomes:registerdHomes,

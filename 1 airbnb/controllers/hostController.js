@@ -41,7 +41,7 @@ exports.postEditHome=(req,res,next) =>{
 };
 
 exports.getHostHomes=(req,res,next)=>{
-  Home.find().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
+  Home.find().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes',isLoggedIn: req.isLoggedIn})
 });
   
 };

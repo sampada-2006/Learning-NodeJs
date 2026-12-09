@@ -25,6 +25,10 @@ const store=new MongoDBStore({
   collection: 'sessions'
 });
 
+store.on("error", (error) => {
+  console.log("SESSION STORE ERROR:", error);
+});
+
 app.use(express.urlencoded());
 app.use(session({
   secret:"Sampada Jadhav",
@@ -33,15 +37,21 @@ app.use(session({
   store:store
 }));
 
-app.use((req,res,next)=>{
-  console.log("Cookie checke miidleware",req.get('Cookie'));
-  req.isLoggedIn=req.session.isLoggedIn;
+app.use((req, res, next) => {
+  console.log("Session ID:", req.sessionID);
+  console.log("Session login status:", req.session.isLoggedIn);
+  req.isLoggedIn =!!req.session.isLoggedIn;
+
+  // Make login status available in all EJS files
+  res.locals.isLoggedIn = req.isLoggedIn;
+
   next();
-})
+});
+
 app.use(storeRouter); //will handel only user query
 app.use("/host",(req,res,next)=>{
   if(!req.isLoggedIn){
-    res.redirect("/login");
+   return res.redirect("/login");
   }
   next();
 });//will handel only host/admin query

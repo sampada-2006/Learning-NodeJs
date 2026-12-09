@@ -1,0 +1,79 @@
+<%- include('../partials/head') %>
+  </head>
+  <body class="m-0 min-h-screen bg-[#f7f7f7] font-['Arial'] text-gray-800">
+    <%- include('../partials/nav') %>
+
+    <main class="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
+      <section class="rounded-2xl bg-white p-6 shadow-[0_12px_40px_rgba(0,0,0,0.08)] sm:p-10">
+        <div class="mb-8 text-center">
+          <p class="mb-2 text-sm font-bold uppercase tracking-[0.18em] text-[#ff5a5f]">Join our community</p>
+          <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Create your account</h1>
+          <p class="mt-3 text-gray-500">Sign up to discover stays or welcome guests of your own.</p>
+        </div>
+
+        <form action="/signup" method="POST" class="space-y-5">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+
+             <%- include('../partials/errors')%>  
+
+
+              <label for="firstName" class="mb-2 block text-sm font-semibold text-gray-700">First name</label>
+              <input id="firstName" type="text" name="firstName" placeholder="e.g. Alex" 
+              value="<%= oldInput.firstName ?oldInput.firstName:'' %>" autocomplete="given-name" required
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition placeholder:text-gray-400 focus:border-[#ff5a5f] focus:ring-4 focus:ring-[#ff5a5f]/15" />
+            </div>
+            <div>
+              <label for="lastName" class="mb-2 block text-sm font-semibold text-gray-700">Last name</label>
+              <input id="lastName" type="text" name="lastName" placeholder="e.g. Morgan" value="<%= oldInput.lastName ?oldInput.lastName:'' %>" autocomplete="family-name"
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition placeholder:text-gray-400 focus:border-[#ff5a5f] focus:ring-4 focus:ring-[#ff5a5f]/15" />
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">Email address</label>
+            <input id="email" type="email" name="email" value="<%= oldInput.email ?oldInput.email:'' %>" placeholder="you@example.com" autocomplete="email" required
+              class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition placeholder:text-gray-400 focus:border-[#ff5a5f] focus:ring-4 focus:ring-[#ff5a5f]/15" />
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="password" class="mb-2 block text-sm font-semibold text-gray-700">Password</label>
+              <input id="password" type="password" name="password" placeholder="Create a password" autocomplete="new-password" required
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition placeholder:text-gray-400 focus:border-[#ff5a5f] focus:ring-4 focus:ring-[#ff5a5f]/15" />
+            </div>
+            <div>
+              <label for="confirmPassword" class="mb-2 block text-sm font-semibold text-gray-700">Confirm password</label>
+              <input id="confirmPassword" type="password" name="confirmPassword" placeholder="Enter it again" autocomplete="new-password" required
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition placeholder:text-gray-400 focus:border-[#ff5a5f] focus:ring-4 focus:ring-[#ff5a5f]/15" />
+            </div>
+          </div>
+
+          <fieldset>
+            <legend class="mb-2 text-sm font-semibold text-gray-700">I want to join as a</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label for="guest" class="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 transition hover:border-[#ff5a5f] has-[:checked]:border-[#ff5a5f] has-[:checked]:bg-[#fff5f5]">
+                <input type="radio" name="userType" value="guest" id="guest" class="h-4 w-4 accent-[#ff5a5f]" checked="<%oldInput.userType==="guest" %>"/>
+                <span><span class="block font-semibold text-gray-800">Guest</span><span class="text-sm text-gray-500">Find a place to stay</span></span>
+              </label>
+              <label for="host" class="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 transition hover:border-[#ff5a5f] has-[:checked]:border-[#ff5a5f] has-[:checked]:bg-[#fff5f5]">
+                <input type="radio" name="userType" value="host" id="host" class="h-4 w-4 accent-[#ff5a5f]" checked="<%oldInput.userType==="host" %>"/>
+                <span><span class="block font-semibold text-gray-800">Host</span><span class="text-sm text-gray-500">Share your space</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label for="terms" class="flex cursor-pointer items-start gap-3 text-sm leading-6 text-gray-600">
+            <input type="checkbox" name="terms" id="terms" required class="mt-1 h-4 w-4 shrink-0 accent-[#ff5a5f]" />
+            <span>I agree to the terms and conditions.</span>
+          </label>
+
+          <button type="submit" class="w-full rounded-lg bg-[#ff5a5f] px-6 py-3.5 font-bold text-white shadow-sm transition hover:bg-[#e54e52] focus:outline-none focus:ring-4 focus:ring-[#ff5a5f]/25">
+            Create account
+          </button>
+          <p class="text-center text-sm text-gray-500">Already have an account? <a href="/login" class="font-semibold text-[#e54e52] hover:underline">Log in</a></p>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

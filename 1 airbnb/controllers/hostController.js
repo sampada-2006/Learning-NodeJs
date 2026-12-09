@@ -1,7 +1,7 @@
 const Home=require('../models/home');
 
 exports.getAddHome=(req,res,next)=>{
-res.render('host/edit-home',{pageTitle:"Register your home",currentPage:"addHome", editing:false,isLoggedIn:req.isLoggedIn});
+res.render('host/edit-home',{pageTitle:"Register your home",currentPage:"addHome", editing:false,isLoggedIn:req.isLoggedIn,user:req.session.user});
 };
 
 exports.getEditHome=(req,res,next)=>{
@@ -14,7 +14,7 @@ exports.getEditHome=(req,res,next)=>{
     }
      console.log(homeId, editing, home);
 res.render('host/edit-home',{home:home, pageTitle:"Edit your home",currentPage:"host-homes",
-  editing :editing,isLoggedIn:req.isLoggedIn
+  editing :editing,isLoggedIn:req.isLoggedIn,user:req.session.user
 });
   })
   
@@ -41,7 +41,7 @@ exports.postEditHome=(req,res,next) =>{
 };
 
 exports.getHostHomes=(req,res,next)=>{
-  Home.find().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes',isLoggedIn: req.isLoggedIn})
+  Home.find().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes',isLoggedIn: req.isLoggedIn,user:req.session.user})
 });
   
 };

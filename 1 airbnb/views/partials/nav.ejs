@@ -1,83 +1,59 @@
- <header class="bg-[#ff5a5f] px-8 py-4 shadow-[0px_2px_8px_rgba(0,0,0,0.1)]">
+<header class="sticky top-0 z-20 border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur">
+  <nav aria-label="Main navigation" class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <a href="/" class="flex items-center gap-2 rounded-lg px-2 py-1 text-xl font-extrabold tracking-tight text-[#ff5a5f] transition hover:text-[#e54e52] focus:outline-none focus:ring-2 focus:ring-[#ff5a5f]/40">
+      <span aria-hidden="true" class="text-2xl">⌂</span>
+      <span>airbnb</span>
+    </a>
 
-    <nav class="flex justify-between items-center">
-
-      <ul class="list-none m-0 p-0 flex">
-
-        <li class="ml-5">
-          <a 
-            href="/"
-            class="<%= currentPage==='index' ? 'bg-[#e54e52]' : 'hover:bg-[#e54e52]' %> no-underline text-white font-bold px-4 py-2 rounded  transition-colors duration-300"
-          >
-            airbnb
-          </a>
-        </li>
-      <%if (isLoggedIn) { %>
-        <li class="ml-5">
-          <a 
-            href="/homes"
-            class="<%= currentPage==='home' ? 'bg-[#e54e52]' : 'hover:bg-[#e54e52]' %> no-underline text-white font-bold px-4 py-2 rounded  transition-colors duration-300"
-          >
+    <ul class="m-0 flex list-none flex-wrap items-center justify-end gap-1 p-0 sm:gap-2">
+      <% if (isLoggedIn) { %>
+        <% if (user && user.userType==='guest') { %>
+        <li>
+          <a href="/homes" class="<%= currentPage === 'home' ? 'bg-[#fff1f1] text-[#e54e52]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' %> block rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4">
             Home-List
           </a>
         </li>
-        
-<li class="ml-5">
-          <a 
-            href="/host/host-home-list"
-            class="<%= currentPage==='host-homes' ? 'bg-[#e54e52]' : 'hover:bg-[#e54e52]' %> no-underline text-white font-bold px-4 py-2 rounded transition-colors duration-300"
-          >
-           Host Homes
-          </a>
-        </li>
-
-        <li class="ml-5">
-          <a 
-            href="/host/add-home"
-            class="<%= currentPage==='addHome' ? 'bg-[#e54e52]' : 'hover:bg-[#e54e52]' %> no-underline text-white font-bold px-4 py-2 rounded transition-colors duration-300"
-          >
-            Add Home
-          </a>
-        </li>
-
-<li class="ml-5">
-          <a 
-            href="/favourites"
-            class="<%= currentPage==='favourites' ? 'bg-[#e54e52]' : 'hover:bg-[#e54e52]' %> no-underline text-white font-bold px-4 py-2 rounded  transition-colors duration-300"
-          >
+        <li>
+          <a href="/favourites" class="<%= currentPage === 'favourites' ? 'bg-[#fff1f1] text-[#e54e52]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' %> block rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4">
             Favourites
           </a>
         </li>
-
-        <li class="ml-5">
-          <a 
-            href="/bookings"
-            class="<%= currentPage==='bookings' ? 'bg-[#e54e52]' : 'hover:bg-[#e54e52]' %> no-underline text-white font-bold px-4 py-2 rounded transition-colors duration-300"
-          >
-           Bookings
+        <li>
+          <a href="/bookings" class="<%= currentPage === 'bookings' ? 'bg-[#fff1f1] text-[#e54e52]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' %> block rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4">
+            Bookings
           </a>
+        </li>
+          <% } else{ %>
+          <li>
+          <a href="/host/host-home-list" class="<%= currentPage === 'host-homes' ? 'bg-[#fff1f1] text-[#e54e52]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' %> block rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4">
+            Host Homes
+          </a>
+        </li>
+        <li>
+          <a href="/host/add-home" class="<%= currentPage === 'addHome' ? 'bg-[#fff1f1] text-[#e54e52]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' %> block rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4">
+            Add Home
+          </a>
+        </li>
         <% } %>
-        
+        <li class="ml-1 border-l border-gray-200 pl-2">
+          <form action="/logout" method="POST">
+            <button type="submit" class="rounded-full border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#ff5a5f]/40">
+              Logout
+            </button>
+          </form>
         </li>
-        <%if (!isLoggedIn) { %>
-        <li class="ml-5">
-          <a 
-            href="/login"
-            class="<%= currentPage==='login' ? 'bg-[#e54e52]' :'hover:bg-[#e54e52]'%> no-underline text-white font-bold px-4 py-2 rounded transition-colors duration-300"
-          >
-           Login
+      <% } else { %>
+        <li>
+          <a href="/signup" class="<%= currentPage === 'signup' ? 'bg-[#fff1f1] text-[#e54e52]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' %> block rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4">
+            Sign up
           </a>
-          <% }else { %>
-            <form action="/logout" method="POST">
-              <button type="submit" class="hover:bg-[#e54e52] no-underline text-white font-bold px-4 py-2 rounded transition-colors duration-300">
-                Logout
-              </button>
-            </form>
-            <% } %>
         </li>
-
-      </ul>
-
-    </nav>
-
-  </header>
+        <li>
+          <a href="/login" class="<%= currentPage === 'login' ? 'bg-[#fff1f1] text-[#e54e52]' : 'bg-[#ff5a5f] text-white hover:bg-[#e54e52]' %> block rounded-full px-4 py-2 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-[#ff5a5f]/40 focus:ring-offset-2">
+            Log in
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  </nav>
+</header>

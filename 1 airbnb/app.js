@@ -5,6 +5,7 @@ const path=require('path');
 const express=require('express');
 const session=require('express-session');
 const MongoDBStore=require('connect-mongodb-session')(session);
+const multer=require('multer');
 const DB_PATH="mongodb+srv://sampadajadhav2006_db_user:K4w9i7f3z1ysm55R@completecoding.54enctu.mongodb.net/airbnb";
 
 //local module
@@ -29,7 +30,43 @@ store.on("error", (error) => {
   console.log("SESSION STORE ERROR:", error);
 });
 
+const randomString=(length) => {
+  const characters ='abcdefghijklmnopqrstuvwxyz';
+  let result='';
+  for (let i=0; i<length; i++){
+    result+=characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  return result;
+}
+
+const storage=multer.diskStorage({
+  destination:(req,file,cb)=>{
+    cb(null,'uploads/');
+  },
+  filename: (req,file,cb) => {
+    cb(null, randomString(10)+'-'+file.originalname);
+  }
+});
+
+const fileFilter=(req,file,cb) => {
+      if(file.mimetype === 'image/png' || file.mimetype === 'image/jpg' ||file.mimetype === 'image/jpeg' ){
+        cb(null, true);
+      } else{
+        cb(null, false);
+      }
+}
+
+const multerOptions = {
+  storage, fileFilter
+}
+
 app.use(express.urlencoded());
+app.use(multer(multerOptions).single('image'));
+app.use(express.static(path.join(rootDir,'public')));
+app.use("/uploads",express.static(path.join(rootDir,'uploads')));
+app.use("/host/uploads",express.static(path.join(rootDir,'uploads')));
+app.use("/home/uploads",express.static(path.join(rootDir,'uploads')));
+
 app.use(session({
   secret:"Sampada Jadhav",
   resave:false,
@@ -57,7 +94,6 @@ app.use("/host",(req,res,next)=>{
 });//will handel only host/admin query
 app.use("/host",hostRouter);
 app.use(authRouter);
-app.use(express.static(path.join(rootDir,'public')));
 app.use(errorsController.pageNotFound);
 
 

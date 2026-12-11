@@ -1,4 +1,5 @@
 const Home=require('../models/home');
+const fs= require("fs");
 
 exports.getAddHome=(req,res,next)=>{
 res.render('host/edit-home',{pageTitle:"Register your home",currentPage:"addHome", editing:false,isLoggedIn:req.isLoggedIn,user:req.session.user});
@@ -21,14 +22,21 @@ res.render('host/edit-home',{home:home, pageTitle:"Edit your home",currentPage:"
 };
 
 exports.postEditHome=(req,res,next) =>{
-  const {id , houseName,pricePerNight,location,rating,imageurl, description}=req.body;
+  const {id , houseName,pricePerNight,location,rating,description}=req.body;
   Home.findById(id).then((home)=>{
     home.houseName=houseName;
     home.pricePerNight=pricePerNight;
     home.location=location;
     home.rating=rating;
-    home.imageurl=imageurl;
     home.description=description;
+    if(req.file){
+      fs.unlink(home.image,(err)=>{
+        if(err){
+          console.log("Error while deleting file : ",err);
+        }
+      });
+      home.image=req.file.path;
+    }
     home.save().then((result)=>{
       console.log("Home updated",result);
     }).catch(err=>{
@@ -48,13 +56,20 @@ exports.getHostHomes=(req,res,next)=>{
 
 
 exports.postAddHome=(req,res,next)=>{
-  const {id , houseName,pricePerNight,location,rating,imageurl, description}=req.body;
-  const home=new Home({houseName,pricePerNight,location,rating,imageurl,description});
+  const {houseName,pricePerNight,location,rating, description}=req.body;
+  console.log(houseName,pricePerNight,location,rating, description);
+  console.log(req.file);
+  
+  if(!req.file){
+     return res.status(422).send("No image provided");
+  }
+  const image=req.file.path;
+  const home=new Home({houseName,pricePerNight,location,rating,image,description});
   home.save().then(()=>{
-    console.log("Homw saved successfully");
+    console.log("Home saved successfully");
   });
 
-Home.find().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes'})
+Home.find().then((registerdHomes)=>{res.render('host/host-home-list',{registerdHomes:registerdHomes,pageTitle:"Host Home List",currentPage:'host-homes',isLoggedIn: req.isLoggedIn,user:req.session.user})
 });
 };
 

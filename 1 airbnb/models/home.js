@@ -4,7 +4,7 @@ const homeSchema= mongoose.Schema({
     pricePerNight:{type: String, required: true},
     location:{type: String, required: true},
     rating:{type: String, required: true},
-    imageurl:{type: String},
+    image:{type: String},
     description:{type: String}
 })
 
